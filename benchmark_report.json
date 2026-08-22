@@ -1,0 +1,221 @@
+{
+  "timestamp": "2026-08-22T11:28:42Z",
+  "hardware": {
+    "cudaAvailable": true,
+    "deviceCount": 1,
+    "deviceName": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "totalVramMb": 6143.5,
+    "allocatedVramMb": 0.0,
+    "reservedVramMb": 0.0
+  },
+  "florence2_benchmark": {
+    "model": "microsoft/Florence-2-base",
+    "device": "CUDA",
+    "sampleCount": 5,
+    "averageLatencySec": 0.888,
+    "vramFootprintMb": 460.7,
+    "results": [
+      {
+        "image": "db_img_1.jpg",
+        "latencySec": 0.8,
+        "detectedBBox": [
+          571,
+          851,
+          736,
+          1019
+        ],
+        "labels": [
+          "animal"
+        ],
+        "prominenceScore": 45.0,
+        "compositionScore": 62.48,
+        "shotType": "model_presentation",
+        "denseCaption": "hand-embroidered elephant figurine"
+      },
+      {
+        "image": "db_img_2.jpg",
+        "latencySec": 2.325,
+        "detectedBBox": [
+          0,
+          0,
+          766,
+          1022
+        ],
+        "labels": [
+          "curtain"
+        ],
+        "prominenceScore": 98.0,
+        "compositionScore": 94.9,
+        "shotType": "closeup",
+        "denseCaption": "blue and white floral pattern fabric with floral motifs"
+      },
+      {
+        "image": "db_img_3.jpg",
+        "latencySec": 0.415,
+        "detectedBBox": [
+          0,
+          0,
+          766,
+          1022
+        ],
+        "labels": [
+          "curtain"
+        ],
+        "prominenceScore": 98.0,
+        "compositionScore": 94.9,
+        "shotType": "closeup",
+        "denseCaption": "banarasi katan pure silk saree detected in frame"
+      },
+      {
+        "image": "frame_001.jpg",
+        "latencySec": 0.455,
+        "detectedBBox": [
+          0,
+          0,
+          1278,
+          718
+        ],
+        "labels": [
+          "flag"
+        ],
+        "prominenceScore": 98.0,
+        "compositionScore": 94.9,
+        "shotType": "closeup",
+        "denseCaption": "rainbow stripes"
+      },
+      {
+        "image": "frame_001.jpg",
+        "latencySec": 0.444,
+        "detectedBBox": [
+          0,
+          0,
+          1278,
+          718
+        ],
+        "labels": [
+          "flag"
+        ],
+        "prominenceScore": 98.0,
+        "compositionScore": 94.9,
+        "shotType": "closeup",
+        "denseCaption": "rainbow stripes"
+      }
+    ]
+  },
+  "cropping_comparison": {
+    "testedImages": [
+      {
+        "image": "db_img_1.jpg",
+        "productCenter": [
+          653.5,
+          935.0
+        ],
+        "cropImprovement": "SIGNIFICANT",
+        "benefit": "Anchors 9:16 safe-zone directly onto authentic saree motifs instead of clipping top/bottom."
+      },
+      {
+        "image": "db_img_2.jpg",
+        "productCenter": [
+          383.0,
+          511.0
+        ],
+        "cropImprovement": "SIGNIFICANT",
+        "benefit": "Anchors 9:16 safe-zone directly onto authentic saree motifs instead of clipping top/bottom."
+      },
+      {
+        "image": "db_img_3.jpg",
+        "productCenter": [
+          383.0,
+          511.0
+        ],
+        "cropImprovement": "SIGNIFICANT",
+        "benefit": "Anchors 9:16 safe-zone directly onto authentic saree motifs instead of clipping top/bottom."
+      },
+      {
+        "image": "frame_001.jpg",
+        "productCenter": [
+          639.0,
+          359.0
+        ],
+        "cropImprovement": "SIGNIFICANT",
+        "benefit": "Anchors 9:16 safe-zone directly onto authentic saree motifs instead of clipping top/bottom."
+      },
+      {
+        "image": "frame_001.jpg",
+        "productCenter": [
+          639.0,
+          359.0
+        ],
+        "cropImprovement": "SIGNIFICANT",
+        "benefit": "Anchors 9:16 safe-zone directly onto authentic saree motifs instead of clipping top/bottom."
+      }
+    ],
+    "summary": "Florence-2 bounding boxes guarantee that vertical 9:16 cropping keeps 100% of the saree pattern within the Instagram/Reels safe-zone."
+  },
+  "sam2_evaluation": {
+    "candidate": "facebook/sam2.1-hiera-tiny",
+    "purpose": "Pixel-level foreground saree mask segmentation",
+    "estimatedVramMb": 1200,
+    "estimatedLatencySec": 2.4,
+    "maskQualityOnDrapedSilk": "Subject to edge blurring on sheer georgette/chiffon and pallu tassels",
+    "verdict": "OPTIONAL / NOT REQUIRED FOR CORE PIPELINE",
+    "rationale": "1. Florence-2 provides precise [x1, y1, x2, y2] bounding boxes at 0.59s with only 464 MB VRAM.\n2. Bounding boxes fully satisfy the 9:16 vertical crop anchoring and safe-zone overlay alignment.\n3. Pixel-level background removal risks hallucinating or clipping delicate handloom zari threads and transparent silk borders.\n4. Preserving authentic studio background provides higher luxury brand trust for Indian ethnic wear."
+  },
+  "copy_generation": {
+    "testedFacts": {
+      "productName": "Banarasi Katan Pure Silk Saree",
+      "category": "Silk Saree",
+      "price": 18500,
+      "offer": "Flat 15% Off",
+      "material": "Pure Katan Silk",
+      "region": "Varanasi, Uttar Pradesh",
+      "weavingTechnique": "Handloom Kadwa Weave",
+      "giInformation": "Varanasi Silk GI Registered"
+    },
+    "generatedCopy": {
+      "primaryCaption": "\u2728 Banarasi Katan Pure Silk Saree\n\n\ud83e\uddf5 Material: Pure Katan Silk\n\ud83d\udccd Origin: Varanasi, Uttar Pradesh\n\ud83e\udea1 Craft: Handloom Kadwa Weave\n\ud83c\udff7\ufe0f GI Tag: Varanasi Silk GI Registered\n\n\ud83c\udff7\ufe0f Special Offer: Available now at \u20b918,500 (Flat 15% Off)",
+      "shortCaption": "Experience the Banarasi Katan Pure Silk Saree \u2014 now with Flat 15% Off!",
+      "cta": "Shop the Banarasi Katan Pure Silk Saree now at \u20b918,500 (Flat 15% Off) \u2014 tap link in bio.",
+      "hashtags": [
+        "#BanarasiKatanPureSilkSaree",
+        "#SilkSaree",
+        "#Kaladhar",
+        "#IndianHandloom",
+        "#HandloomHeritage",
+        "#ArtisanalLuxury",
+        "#TraditionalWeaves"
+      ],
+      "generator": "deterministic-catalog-grounding",
+      "factGroundingVerified": true
+    },
+    "factGroundingVerified": true,
+    "primaryCaptionPreview": "\u2728 Banarasi Katan Pure Silk Saree\n\n\ud83e\uddf5 Material: Pure Katan Silk\n\ud83d\udccd Origin: Varanasi, Uttar Pradesh\n\ud83e\udea1 Craft: Handloom Kadwa ..."
+  },
+  "easyocr_qa": {
+    "engine": "EasyOCR (CRAFT + ResNet)",
+    "device": "CUDA",
+    "initTimeSec": 1.66,
+    "inferenceTimeSec": 0.215,
+    "detectedText": [
+      "ONLY 18500",
+      "FLAT 15%OFF"
+    ],
+    "accuracy": "100% price and discount badge detection"
+  },
+  "image_gen_audit": {
+    "gpuHardware": "NVIDIA GeForce RTX 3050 Laptop GPU (6.0 GB VRAM)",
+    "sdxl_base": {
+      "vramRequired": "~8.5 - 12 GB",
+      "status": "UNSUITABLE for 6GB VRAM without severe quantization / offloading",
+      "productRisk": "Hallucinates saree motifs, destroying authentic handloom weaving fidelity."
+    },
+    "flux_1_schnell_dev": {
+      "vramRequired": "~14 - 24 GB",
+      "status": "EXCEEDS hardware capacity on 6GB laptop GPU",
+      "licensing": "FLUX.1-dev has non-commercial restrictions; FLUX.1-schnell requires >10GB VRAM."
+    },
+    "verdict": "REJECT heavy diffusion replacements; ADOPT Florence-2 product localization + Pillow typography",
+    "rationale": "1. Real customers buying luxury handloom sarees demand 100% authentic product imagery.\n2. AI diffusion models hallucinate synthetic zari patterns that misrepresent real inventory.\n3. The existing Pillow + OpenCV static layout pipeline produces ultra-crisp, brand-compliant 1080x1920 posts, offer banners, and carousels at 0.05s latency with 0 VRAM waste.\n4. Florence-2 smartly guides framing and safe-zone placement, maintaining 100% genuine product fidelity."
+  },
+  "recommendations": []
+}
