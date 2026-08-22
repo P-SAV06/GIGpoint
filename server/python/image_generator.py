@@ -2,6 +2,11 @@ import sys
 import json
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+import cv2
+import numpy as np
+
+# Import our dedicated AI Image Enhancer
+from image_enhancer import enhance_local_photographic
 
 def get_font(size, bold=False):
     """Attempt to load a clean system font, falling back to default."""
@@ -21,17 +26,36 @@ def get_font(size, bold=False):
 def draw_rounded_rectangle(draw, bounds, radius, fill=None, outline=None, width=1):
     draw.rounded_rectangle(bounds, radius=radius, fill=fill, outline=outline, width=width)
 
-def prepare_base_image(source_path, target_width=1080, target_height=1080, zoom=1.0):
-    """Load, scale, and center-crop real product image to target dimensions with optional zoom."""
+def prepare_base_image(source_path, target_width=1080, target_height=1080, zoom=1.0, preset="PRODUCT_POST"):
+    """
+    Load and enhance authentic product image using AI photographic enhancement pipeline.
+    Preserves 100% of authentic saree color, weave, motifs, border, and garment shape.
+    """
     if not source_path or not os.path.exists(source_path):
-        # Create a sleek luxury gradient background if source image missing
         base = Image.new("RGB", (target_width, target_height), (15, 23, 42))
         return base
 
+    temp_enhanced = source_path + f"_{preset}_tmp.jpg"
+    try:
+        enhance_local_photographic(
+            source_path,
+            temp_enhanced,
+            preset=preset,
+            target_width=target_width,
+            target_height=target_height,
+            zoom=zoom
+        )
+        if os.path.exists(temp_enhanced):
+            enhanced_img = Image.open(temp_enhanced).convert("RGB")
+            os.remove(temp_enhanced)
+            return enhanced_img
+    except Exception as e:
+        print(f"[ImageGenerator] Note: Enhancement fallback due to: {e}")
+
+    # Fallback to direct crop/scale if enhancement encounters any edge case
     src = Image.open(source_path).convert("RGB")
     src_w, src_h = src.size
 
-    # Apply smart zoom/crop if requested (e.g. for weave detail on Slide 2)
     if zoom > 1.0:
         crop_w = int(src_w / zoom)
         crop_h = int(src_h / zoom)
@@ -40,7 +64,6 @@ def prepare_base_image(source_path, target_width=1080, target_height=1080, zoom=
         src = src.crop((left, top, left + crop_w, top + crop_h))
         src_w, src_h = src.size
 
-    # Calculate aspect ratio scaling
     target_aspect = target_width / target_height
     src_aspect = src_w / src_h
 
@@ -50,30 +73,28 @@ def prepare_base_image(source_path, target_width=1080, target_height=1080, zoom=
         new_h = target_height
         resized = src.resize((new_w, new_h), Image.LANCZOS)
         left = (new_w - target_width) // 2
-        cropped = resized.crop((left, 0, left + target_width, target_height))
+        return resized.crop((left, 0, left + target_width, target_height))
     else:
         scale_factor = target_width / src_w
         new_w = target_width
         new_h = int(src_h * scale_factor)
         resized = src.resize((new_w, new_h), Image.LANCZOS)
         top = (new_h - target_height) // 2
-        cropped = resized.crop((0, top, target_width, top + target_height))
-
-    return cropped
+        return resized.crop((0, top, target_width, top + target_height))
 
 def generate_product_post(source_path, output_path, data, width=1080, height=1080):
-    """Generate branded 1:1 Product Post."""
-    img = prepare_base_image(source_path, width, height)
+    """Generate branded 1:1 Product Post with enhanced product photography."""
+    img = prepare_base_image(source_path, width, height, preset="PRODUCT_POST")
     
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    # 1. Top Brand Header Bar
-    draw_rounded_rectangle(draw, (36, 36, width - 36, 96), radius=16, fill=(15, 23, 42, 220), outline=(217, 119, 6, 180), width=2)
+    # 1. Top Luxury Brand Bar
+    draw_rounded_rectangle(draw, (36, 36, width - 36, 96), radius=16, fill=(15, 23, 42, 225), outline=(217, 119, 6, 180), width=2)
     font_brand = get_font(22, bold=True)
     draw.text((60, 52), "KALADHAR  •  HERITAGE HANDLOOMS", fill=(253, 230, 138, 255), font=font_brand)
 
-    # 2. Bottom Gradient Vignette for text legibility
+    # 2. Bottom Gradient Vignette for crisp text legibility
     for y in range(height - 340, height):
         alpha = int(((y - (height - 340)) / 340.0) ** 1.5 * 240)
         draw.line([(0, y), (width, y)], fill=(10, 15, 30, alpha))
@@ -83,8 +104,8 @@ def generate_product_post(source_path, output_path, data, width=1080, height=108
     card_bottom = height - 48
     draw_rounded_rectangle(draw, (36, card_top, width - 36, card_bottom), radius=20, fill=(15, 23, 42, 235), outline=(51, 65, 85, 200), width=2)
 
-    product_name = data.get("productName", "Handloom Product")
-    category = data.get("category", "Handcrafted Collection")
+    product_name = str(data.get("productName") or "Handloom Saree")
+    category = str(data.get("category") or "Handcrafted Collection")
     price = data.get("price")
 
     # Product Title
@@ -115,15 +136,15 @@ def generate_product_post(source_path, output_path, data, width=1080, height=108
     final_img.save(output_path, "JPEG", quality=95)
 
 def generate_offer_banner(source_path, output_path, data, width=1080, height=1080):
-    """Generate high-impact Offer Banner with verified price & offer."""
-    img = prepare_base_image(source_path, width, height)
-    dimmed = ImageEnhance.Brightness(img).enhance(0.75)
+    """Generate high-impact Offer Banner with enhanced photography and verified price & offer."""
+    img = prepare_base_image(source_path, width, height, preset="OFFER_BANNER")
+    dimmed = ImageEnhance.Brightness(img).enhance(0.78)
 
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
     # Dark background wash
-    draw.rectangle((0, 0, width, height), fill=(10, 15, 30, 90))
+    draw.rectangle((0, 0, width, height), fill=(10, 15, 30, 85))
 
     # Top Brand Header
     draw_rounded_rectangle(draw, (48, 48, width - 48, 112), radius=18, fill=(15, 23, 42, 230), outline=(217, 119, 6, 220), width=2)
@@ -163,10 +184,10 @@ def generate_offer_banner(source_path, output_path, data, width=1080, height=108
     final_img.save(output_path, "JPEG", quality=95)
 
 def generate_carousel_slide(source_path, output_path, data, slide_number=1, width=1080, height=1080):
-    """Generate branded 1:1 Carousel Slide with smart zoom variation for detail slide."""
-    # Apply 1.35x zoom on Slide 2 for fabric weave close-up if single source image
+    """Generate branded 1:1 Carousel Slide with preset-specific photographic enhancement."""
     zoom = 1.35 if slide_number == 2 else 1.0
-    img = prepare_base_image(source_path, width, height, zoom=zoom)
+    preset = f"CAROUSEL_SLIDE_{slide_number}"
+    img = prepare_base_image(source_path, width, height, zoom=zoom, preset=preset)
     
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -183,8 +204,8 @@ def generate_carousel_slide(source_path, output_path, data, slide_number=1, widt
     font_idx = get_font(20, bold=True)
     draw.text((56, 52), label, fill=(253, 230, 138, 255), font=font_idx)
 
-    product_name = data.get("productName", "Handloom Heritage")
-    category = data.get("category", "Handloom Collection")
+    product_name = str(data.get("productName") or "Handloom Heritage")
+    category = str(data.get("category") or "Handloom Collection")
     price = data.get("price")
     offer = data.get("offer")
 
